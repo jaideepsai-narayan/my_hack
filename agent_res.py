@@ -7,11 +7,20 @@ import httpx
 from collections import defaultdict
 from langchain_core.prompts import PromptTemplate
 
+import os
+
+DB_PATH = os.path.join(os.getcwd(), "data", "field_service_2.db")
+conn = sqlite3.connect(DB_PATH)
+
 # =========================
 # 1. Database setup
 # =========================
+# conn.close()
+conn = sqlite3.connect('field_service_2.db')
+conn.close()
 conn = sqlite3.connect('field_service_2.db')
 df1 = pd.read_sql_query("SELECT * FROM engineer_availability", conn)
+df1.to_csv('./check.csv')
 df2 = pd.read_sql_query("SELECT * FROM engineers", conn)
 
 # =========================
@@ -95,8 +104,8 @@ Context dataframe (JSON):
 
 Request:
 Based on the user's name= "{names}" and time_slot="{slot}",
-suggest the appropriate person details.
-
+suggest the appropriate available person details.
+If for a engineer, for a particular day, if the status is 'Not Available', then skip such engineer data from the available engineer list. 
 Return ONLY valid string:
   names:
 """
@@ -138,11 +147,12 @@ def out_put(area, service, time):
     }
 
     out = app.invoke(sample)
+    print(out.get("classifier_label"))
     return out.get("classifier_label")
 
 # =========================
 # 7. Example usage
 # =========================
-if __name__ == "__main__":
-    result = out_put("Hyderabad", "cleaning", "10AM")
+# if __name__ == "__main__":
+#     result = out_put("Hyderabad", "cleaning", "10AM")
     # print("Final Result from Agent:", result)
